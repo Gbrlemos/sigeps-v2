@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 
-export function autenticar(req, res, next) {
+export function exigirLogin(req, res, next) {
     const cabecalho = req.headers.authorization;
 
     if (!cabecalho || !cabecalho.startsWith('Bearer ')) {
