@@ -27,5 +27,37 @@ export async function criarChamado(clienteId, dados) {
         especialidade_id: dados.especialidade_id,
         status: 'aberto',
     };
+}
 
+export async function listarChamado(clienteId){
+    const [linhas] = await pool.query(
+        `SELECT chamado.criado_em ,chamado.id, chamado.titulo, sistema.nome AS sistema_nome, chamado.status, especialidade.nome AS especialidade_nome
+        FROM chamado
+        JOIN sistema ON sistema.id = chamado.sistema_id
+        JOIN especialidade ON especialidade.id = chamado.especialidade_id
+        WHERE chamado.cliente_id = ?
+        ORDER BY chamado.criado_em DESC;
+        `,
+        [clienteId]
+    ) 
+    return linhas;
+}
+
+export async function buscarChamado(cleinteId, chamadoId){
+    const [linhas] = await pool.query(
+        `SELECT chamado.id, chamado.titulo, chamado.status, chamado.criado_em,
+        sistema.nome AS sistema_nome,
+        especialidade.nome AS especialidade_nome
+        FROM chamado
+        JOIN sistema ON sistema.id = chamado.sistema_id
+        JOIN especialidade ON especialidade.id = chamado.especialidade_id
+        WHERE chamado.id = ? AND chamado.cliente_id = ?`,
+        [chamadoId, cleinteId]
+    );
+
+    if(linhas.length === 0){
+        return 'CHAMADO_NAO_ENCONTRADO';
+    }
+
+    return linhas[0];
 }

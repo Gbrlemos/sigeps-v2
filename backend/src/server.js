@@ -7,6 +7,7 @@ import usuarioRoutes from '../src/routes/usuario.routes.js';
 import authRoutes from '../src/routes/auth.routes.js';
 import sistemaRoutes from '../src/routes/sistema.routes.js';
 import chamadoRoutes from '../src/routes/chamado.routes.js';
+import especialidadeRoutes from '../src/routes/especialidade.routes.js';
 
 
 const app = express();
@@ -20,6 +21,7 @@ app.use('/usuarios', usuarioRoutes);
 app.use('/auth', authRoutes);
 app.use('/sistemas', sistemaRoutes);
 app.use('/chamado', chamadoRoutes);
+app.use('/especialidade', especialidadeRoutes);
 
 
 
