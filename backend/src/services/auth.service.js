@@ -10,7 +10,7 @@ export async function autenticar(email, senha) {
     if (!senhaConfere) return null;
 
     const token = jwt.sign(
-        { id: usuario.id, tipo: usuario.tipo},
+        { id: usuario.id, tipo: usuario.tipo, especialidade_id: usuario.especialidade_id},
         process.env.JWT_SECRET,
         { expiresIn: '2h'}
     );

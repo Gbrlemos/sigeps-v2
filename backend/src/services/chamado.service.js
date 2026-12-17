@@ -5,13 +5,13 @@ export async function criarChamado(clienteId, dados) {
         `SELECT id FROM sistema WHERE id = ? AND cliente_id = ?`,
         [dados.sistema_id, clienteId]
     )
-    if (sistemas.length === 0) { return 'Sistema inválido'};
+    if (sistemas.length === 0) { return 'SISTEMA_INVALIDO'};
 
     const [especialidades] = await pool.query(
         `SELECT id FROM especialidade WHERE id = ?`,
         [dados.especialidade_id]
     )
-    if (especialidades.length === 0) {return 'Especialidade inválida'};
+    if (especialidades.length === 0) {return 'ESPECIALIDADE_INVALIDA'};
 
     const [resultado] = await pool.query(
         `INSERT INTO chamado (titulo, descricao, cliente_id, sistema_id, especialidade_id)
@@ -43,7 +43,7 @@ export async function listarChamado(clienteId){
     return linhas;
 }
 
-export async function buscarChamado(cleinteId, chamadoId){
+export async function buscarChamado(clienteId, chamadoId){
     const [linhas] = await pool.query(
         `SELECT chamado.id, chamado.titulo, chamado.status, chamado.criado_em,
         sistema.nome AS sistema_nome,
@@ -52,7 +52,7 @@ export async function buscarChamado(cleinteId, chamadoId){
         JOIN sistema ON sistema.id = chamado.sistema_id
         JOIN especialidade ON especialidade.id = chamado.especialidade_id
         WHERE chamado.id = ? AND chamado.cliente_id = ?`,
-        [chamadoId, cleinteId]
+        [chamadoId, clienteId]
     );
 
     if(linhas.length === 0){
@@ -60,4 +60,37 @@ export async function buscarChamado(cleinteId, chamadoId){
     }
 
     return linhas[0];
+}
+
+export async function listarChamadosAbertos(especialidadeId) {
+    const [linhas] = await pool.query (
+        `SELECT chamado.id, chamado.titulo, chamado.descricao, chamado.criado_em,
+        sistema.nome AS sistema_nome,
+        especialidade.nome AS especialidade_nome
+        FROM chamado
+        JOIN sistema ON sistema.id = chamado.sistema_id
+        JOIN especialidade ON especialidade.id = chamado.especialidade_id
+        WHERE especialidade.id = ? AND chamado.status = 'aberto'
+        ORDER BY chamado.criado_em ASC`,
+        [especialidadeId]
+    );
+    return linhas;
+}
+
+export async function assumirChamado(especialistaId, especialidadeId, chamadoId){
+    const [resultado] = await pool.query(
+        `UPDATE chamado 
+        SET especialista_id = ?, status = 'em_andamento'
+        WHERE id = ?
+        AND status = 'aberto'
+        AND especialidade_id = ?
+        AND especialista_id IS NULL`,
+        [especialistaId, chamadoId, especialidadeId]
+    );
+
+    if(resultado.affectedRows === 0){
+        return 'CHAMADO_INDISPONIVEL';
+    }
+
+    return { id: chamadoId, status: 'em_andamento', especialista_id: especialistaId };
 }

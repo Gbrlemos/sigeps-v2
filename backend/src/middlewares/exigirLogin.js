@@ -11,7 +11,7 @@ export function exigirLogin(req, res, next) {
 
     try {
         const payload = jwt.verify(token, process.env.JWT_SECRET);
-        req.usuario = {id: payload.id, tipo: payload.tipo};
+        req.usuario = {id: payload.id, tipo: payload.tipo, especialidade_id: payload.especialidade_id ?? null,};
         next();
     } catch (erro) {
         return res.status(401).json({ erro: 'Token inválido ou expirado'});

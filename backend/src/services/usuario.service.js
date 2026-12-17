@@ -28,7 +28,7 @@ export async function criarUsuario(dados) {
 
 export async function buscarPorEmail(email) {
         const [linhas] = await pool.query(
-            'SELECT id, nome, email, senha_hash, tipo FROM usuario where email = ?',
+            'SELECT id, nome, email, senha_hash, tipo, especialidade_id FROM usuario where email = ?',
             [email]
         );
         return linhas[0];
