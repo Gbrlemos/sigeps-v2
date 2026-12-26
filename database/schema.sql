@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS plano (
   data_fim DATE,
   status ENUM('planejado', 'em_andamento', 'concluido', 'cancelado')
     NOT NULL DEFAULT 'planejado',
-  chamado_id INT NOT NULL,
+  chamado_id INT NOT NULL UNIQUE,
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (chamado_id) REFERENCES chamado(id)
 );
