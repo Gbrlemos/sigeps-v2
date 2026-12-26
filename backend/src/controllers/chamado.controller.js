@@ -43,7 +43,7 @@ export async function detalhar(req, res) {
     try {
         const resultado = await buscarChamado(req.usuario.id, validacao.data.id);
         
-        if (resultado == 'CHAMADO_NAO_ENCONTRADO'){
+        if (resultado === 'CHAMADO_NAO_ENCONTRADO'){
             return res.status(404).json({ erro: 'Chamado não encontrado'});
         }
         
