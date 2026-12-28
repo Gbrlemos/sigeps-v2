@@ -44,8 +44,8 @@ export async function buscarPlano(usuario, planoId){
 
     const[planos] = await pool.query(
         `SELECT plano.id, plano.nome, plano.descricao,
-        DATE_FORMAT(plano.data_inicio, '%y -%m -%d') AS data_inicio,
-        DATE_FORMAT(plano.data_fim, '%y -%m -%d') AS data_fim,
+        DATE_FORMAT(plano.data_inicio, '%Y-%m -%d') AS data_inicio,
+        DATE_FORMAT(plano.data_fim, '%Y-%m -%d') AS data_fim,
         plano.status, plano.criado_em,
         chamado.id AS chamado_id, chamado.titulo AS chamado_titulo
         FROM plano
@@ -71,4 +71,39 @@ export async function buscarPlano(usuario, planoId){
     );
 
     return{ ...planos[0], atividades };
+}
+
+export async function buscarPlanoDoEspecialista(planoId, especialistaId){
+    const [planos] = await pool.query(
+        `SELECT plano.id, plano.status
+        FROM plano
+        JOIN chamado ON chamado.id = plano.chamado_id
+        WHERE plano.id = ? AND chamado.especialista_id = ?`,
+        [planoId, especialistaId]
+    );
+    return planos[0];
+}
+
+export async function iniciarPlano(planoId, especialistaId){
+    const plano = await buscarPlanoDoEspecialista(planoId, especialistaId);
+    if (!plano) return 'PLANO_NAO_ENCONTRADO';
+    if (plano.status !== 'planejado') return 'PLANO_NAO_PLANEJADO';
+
+    const [contagem] = await pool.query(
+        `SELECT COUNT(*) AS total FROM atividade
+        WHERE plano_id = ? AND status <> 'cancelada'`,
+        [planoId]
+    );
+
+    if(contagem[0].total === 0) return 'PLANO_SEM_ATIVIDADE';
+
+    const [resultado] = await pool.query(
+        `UPDATE plano SET status = 'em_andamento'
+        WHERE id = ? AND plano.status = 'planejado'`,
+        [planoId]
+    );
+
+    if(resultado.affectedRows === 0) return 'PLANO_NAO_ENCONTRADO';
+
+    return{ id: planoId, status: 'em_andamento'};
 }

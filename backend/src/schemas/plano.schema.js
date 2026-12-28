@@ -1,6 +1,7 @@
-import { coerce, z } from 'zod';
+import { z } from 'zod';
+import { data } from './data.schema.js';
 
-const data = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use o formato AAAA-MM-DD');
+
 
 export const criarPlanoSchema = z.object({
     nome: z.string().trim().min(1).max(100),
