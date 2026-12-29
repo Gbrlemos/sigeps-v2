@@ -44,8 +44,8 @@ export async function buscarPlano(usuario, planoId){
 
     const[planos] = await pool.query(
         `SELECT plano.id, plano.nome, plano.descricao,
-        DATE_FORMAT(plano.data_inicio, '%Y-%m -%d') AS data_inicio,
-        DATE_FORMAT(plano.data_fim, '%Y-%m -%d') AS data_fim,
+        DATE_FORMAT(plano.data_inicio, '%Y-%m-%d') AS data_inicio,
+        DATE_FORMAT(plano.data_fim, '%Y-%m-%d') AS data_fim,
         plano.status, plano.criado_em,
         chamado.id AS chamado_id, chamado.titulo AS chamado_titulo
         FROM plano
